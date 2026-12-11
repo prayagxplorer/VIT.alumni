@@ -1,15 +1,19 @@
 /**
  * Seed script — creates demo accounts in Supabase Auth + Prisma DB.
  *
- * Usage:  npx tsx scripts/seed.ts
+ * Usage:  npx tsx scripts/seed.ts   (run from the repository root)
  *
- * Requires .env.local to be loaded (SUPABASE_SERVICE_ROLE_KEY, DATABASE_URL, etc.)
+ * Loads .env.local from the current directory (SUPABASE_SERVICE_ROLE_KEY, DATABASE_URL, etc.).
+ * Needs Node 20.12+ for process.loadEnvFile.
  */
 
 import { createClient } from "@supabase/supabase-js";
 import { PrismaClient, Role } from "@prisma/client";
 
 // ─── Load env ────────────────────────────────────────────────────────────────
+
+// Throws ENOENT if .env.local is missing, so the script stops here.
+process.loadEnvFile(".env.local");
 
 function requireEnv(key: string): string {
   const value = process.env[key];
