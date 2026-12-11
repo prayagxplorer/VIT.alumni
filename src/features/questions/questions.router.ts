@@ -1,4 +1,5 @@
 import { TRPCError } from "@trpc/server";
+import { z } from "zod";
 import {
   createTRPCRouter,
   baseProcedure,
@@ -9,6 +10,7 @@ import { submitQuestionSchema, postAnswerSchema } from "./questions.schema";
 import {
   submitQuestion,
   getApprovedQuestions,
+  searchApprovedQuestions,
   postAnswer,
   getStudentQuestions,
 } from "./questions.service";
@@ -32,6 +34,18 @@ export const questionsRouter = createTRPCRouter({
   getApprovedQuestions: baseProcedure.query(async ({ ctx }) => {
     return getApprovedQuestions(ctx.db);
   }),
+
+  searchApproved: baseProcedure
+    .input(
+      z.object({
+        q: z.string().max(200).optional(),
+        cursor: z.string().nullish(),
+        limit: z.number().int().min(1).max(50).optional(),
+      }),
+    )
+    .query(async ({ ctx, input }) => {
+      return searchApprovedQuestions(input, ctx.db);
+    }),
 
   postAnswer: alumniProcedure()
     .input(postAnswerSchema)

@@ -19,6 +19,7 @@ export function AnswerForm({ questionId }: { questionId: string }) {
       toast.success("Answer posted");
       setContent("");
       void utils.questions.getApprovedQuestions.invalidate();
+      void utils.questions.searchApproved.invalidate();
     },
     onError: (err) => toast.error(err.message),
   });
