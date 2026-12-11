@@ -42,10 +42,6 @@ export default async function StudentDashboardPage() {
                 <div className="absolute top-0 left-0 w-1 h-full bg-gradient-to-b from-[#A855F7] to-transparent opacity-50 group-hover:opacity-100 transition-opacity"></div>
                 <div className="flex items-start justify-between gap-4 mb-3">
                   <h2 className="font-headline-md text-headline-md text-on-surface leading-tight">{q.content}</h2>
-                  <div className="flex flex-col items-center bg-surface-container px-3 py-1 rounded-lg border border-white/5 min-w-[60px]">
-                    <span className="material-symbols-outlined text-primary">keyboard_arrow_up</span>
-                    <span className="font-label-md text-label-md text-on-surface">1</span>
-                  </div>
                 </div>
                 <div className="flex items-center gap-3 mb-4">
                   <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-tertiary/10 text-tertiary font-label-sm text-label-sm border border-tertiary/20">
@@ -71,14 +67,10 @@ export default async function StudentDashboardPage() {
       </section>
 
       <aside className="w-full xl:w-80 flex flex-col gap-6">
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4">
           <div className="glass-panel p-4 rounded-xl flex flex-col items-center justify-center text-center">
             <span className="font-headline-lg text-headline-lg text-primary mb-1">{myQuestions.length}</span>
             <span className="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Questions Asked</span>
-          </div>
-          <div className="glass-panel p-4 rounded-xl flex flex-col items-center justify-center text-center">
-            <span className="font-headline-lg text-headline-lg text-[#3B82F6] mb-1">0</span>
-            <span className="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Upvotes Recv.</span>
           </div>
         </div>
 
