@@ -21,7 +21,7 @@ export function StudentShell({ children, anonymousName }: { children: React.Reac
       <nav className="md:hidden fixed top-0 w-full z-50 flex justify-between items-center px-gutter h-16 max-w-container-max mx-auto bg-surface-container/80 backdrop-blur-xl border-b border-white/5 shadow-sm">
         <div className="text-headline-md font-headline-md font-bold text-primary">VIT.alumni</div>
         <div className="flex items-center gap-4 text-primary">
-          <span className="material-symbols-outlined cursor-pointer" onClick={handleSignOut}>logout</span>
+          <button type="button" aria-label="Sign out" className="material-symbols-outlined cursor-pointer" onClick={handleSignOut}><span aria-hidden="true">logout</span></button>
         </div>
       </nav>
 
