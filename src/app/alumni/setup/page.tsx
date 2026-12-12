@@ -1,9 +1,15 @@
 import { AlumniProfileForm } from "@/features/profiles";
+import { OnboardingLayout } from "@/components/layouts/OnboardingLayout";
 
 export default function AlumniSetupPage() {
   return (
-    <div className="min-h-screen flex items-center justify-center p-6 bg-muted/30">
+    <OnboardingLayout
+      step={1}
+      totalSteps={1}
+      title="Set up your alumni profile"
+      description="Students see your name, role and expertise next to every answer you give."
+    >
       <AlumniProfileForm />
-    </div>
+    </OnboardingLayout>
   );
 }

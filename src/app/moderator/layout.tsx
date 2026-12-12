@@ -22,6 +22,6 @@ export default async function ModeratorLayout({
   }
 
   return (
-    <ModeratorShell>{children}</ModeratorShell>
+    <ModeratorShell email={user.email}>{children}</ModeratorShell>
   );
 }

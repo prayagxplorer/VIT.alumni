@@ -1,15 +1,20 @@
+import { createCaller } from "@/server/api/caller";
+import { createTRPCContext } from "@/server/api/trpc";
 import { QuestionBoard } from "@/features/questions";
+import { PageHeader } from "@/components/shared";
 
-export default function AlumniQuestionsPage() {
+export default async function AlumniQuestionsPage() {
+  const ctx = await createTRPCContext();
+  const caller = createCaller(ctx);
+  const profile = await caller.profiles.getAlumniProfile();
+
   return (
-    <div className="space-y-6 max-w-3xl">
-      <div>
-        <h1 className="text-2xl font-bold">Questions board</h1>
-        <p className="text-muted-foreground">
-          Approved questions from students. Share your experience.
-        </p>
-      </div>
-      <QuestionBoard />
+    <div className="mx-auto max-w-3xl space-y-8">
+      <PageHeader
+        title="Answer questions"
+        description="Approved questions from students. Share what you've learned — your name, role and expertise appear with your answer."
+      />
+      <QuestionBoard currentAlumniId={profile?.id} />
     </div>
   );
 }

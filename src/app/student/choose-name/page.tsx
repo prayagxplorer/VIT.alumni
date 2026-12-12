@@ -2,15 +2,11 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { Check, LoaderCircle, RefreshCw } from "lucide-react";
 import { api } from "@/lib/trpc/client";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { OnboardingLayout } from "@/components/layouts/OnboardingLayout";
+import { InitialsAvatar } from "@/components/shared";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
@@ -38,54 +34,73 @@ export default function ChooseNamePage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-6 bg-muted/30">
-      <Card className="w-full max-w-lg">
-        <CardHeader>
-          <CardTitle>Choose your anonymous name</CardTitle>
-          <CardDescription>
-            This is how you appear on the public board. Pick one or generate new
-            options.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {isLoading ? (
-            <p className="text-sm text-muted-foreground">Loading names…</p>
-          ) : (
-            <div className="grid gap-2">
-              {options?.map((name) => (
+    <OnboardingLayout
+      step={2}
+      totalSteps={2}
+      title="Choose your anonymous name"
+      description="This is the only name shown with your questions. Your real name is never displayed on the board."
+    >
+      <div role="radiogroup" aria-label="Anonymous name options" className="grid gap-3 sm:grid-cols-2">
+        {isLoading
+          ? Array.from({ length: 4 }, (_, i) => (
+              <div key={i} className="h-[68px] animate-pulse rounded-xl bg-muted" />
+            ))
+          : options?.map((name) => {
+              const isSelected = selected === name;
+              return (
                 <button
                   key={name}
                   type="button"
+                  role="radio"
+                  aria-checked={isSelected}
                   onClick={() => setSelected(name)}
                   className={cn(
-                    "rounded-lg border px-4 py-3 text-left text-sm font-medium transition-colors hover:bg-accent",
-                    selected === name && "border-primary bg-accent",
+                    "flex cursor-pointer items-center gap-3 rounded-xl border bg-card p-3.5 text-left transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    isSelected
+                      ? "border-primary bg-secondary ring-1 ring-primary"
+                      : "hover:border-muted-foreground/40",
                   )}
                 >
-                  {name}
+                  <InitialsAvatar name={name} />
+                  <span className="min-w-0 flex-1 truncate text-sm font-semibold text-foreground">
+                    {name}
+                  </span>
+                  <span
+                    className={cn(
+                      "flex h-5 w-5 shrink-0 items-center justify-center rounded-full border",
+                      isSelected ? "border-primary bg-primary text-primary-foreground" : "border-input",
+                    )}
+                    aria-hidden
+                  >
+                    {isSelected && <Check className="h-3 w-3" />}
+                  </span>
                 </button>
-              ))}
-            </div>
-          )}
-          <div className="flex flex-wrap gap-2">
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={() => refetch()}
-              disabled={isFetching}
-            >
-              {isFetching ? "Generating…" : "Generate new names"}
-            </Button>
-            <Button
-              type="button"
-              onClick={handleConfirm}
-              disabled={!selected || confirm.isPending}
-            >
-              {confirm.isPending ? "Confirming…" : "Confirm name"}
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
-    </div>
+              );
+            })}
+      </div>
+
+      <div className="mt-6 flex flex-col-reverse gap-3 border-t pt-5 sm:flex-row sm:justify-between">
+        <Button
+          type="button"
+          variant="ghost"
+          onClick={() => {
+            setSelected(null);
+            void refetch();
+          }}
+          disabled={isFetching}
+        >
+          <RefreshCw className={cn(isFetching && "animate-spin")} aria-hidden />
+          {isFetching ? "Generating…" : "Show different names"}
+        </Button>
+        <Button
+          type="button"
+          onClick={handleConfirm}
+          disabled={!selected || confirm.isPending}
+        >
+          {confirm.isPending && <LoaderCircle className="animate-spin" aria-hidden />}
+          {confirm.isPending ? "Confirming…" : "Use this name"}
+        </Button>
+      </div>
+    </OnboardingLayout>
   );
 }

@@ -2,19 +2,13 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { Check, LoaderCircle, Plus, X } from "lucide-react";
 import { api } from "@/lib/trpc/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Badge } from "@/components/ui/badge";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
 export function AlumniProfileForm() {
@@ -66,65 +60,101 @@ export function AlumniProfileForm() {
     });
   }
 
+  const existingNames = new Set(existingTags?.map((t) => t.name));
+  const customTags = selectedTags.filter((t) => !existingNames.has(t));
+
   return (
-    <Card className="max-w-lg mx-auto">
-      <CardHeader>
-        <CardTitle>Alumni profile</CardTitle>
-        <CardDescription>
-          Your name and tags are visible when you answer questions.
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="displayName">Display name</Label>
-            <Input id="displayName" value={displayName} onChange={(e) => setDisplayName(e.target.value)} required />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="company">Company</Label>
-            <Input id="company" value={company} onChange={(e) => setCompany(e.target.value)} required />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="jobTitle">Job title</Label>
-            <Input id="jobTitle" value={jobTitle} onChange={(e) => setJobTitle(e.target.value)} required />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="gradYear">Graduation year</Label>
-            <Input id="gradYear" type="number" value={graduationYear} onChange={(e) => setGraduationYear(Number(e.target.value))} required />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="bio">Bio (optional)</Label>
-            <Textarea id="bio" value={bio} onChange={(e) => setBio(e.target.value)} rows={3} />
-          </div>
-          <div className="space-y-2">
-            <Label>Profession tags</Label>
-            <div className="flex flex-wrap gap-2">
-              {existingTags?.map((tag) => (
-                <Badge
+    <form onSubmit={handleSubmit} className="space-y-5">
+      <div className="space-y-2">
+        <Label htmlFor="displayName">Display name</Label>
+        <Input id="displayName" autoComplete="name" value={displayName} onChange={(e) => setDisplayName(e.target.value)} required />
+      </div>
+      <div className="grid gap-5 sm:grid-cols-2">
+        <div className="space-y-2">
+          <Label htmlFor="jobTitle">Job title</Label>
+          <Input id="jobTitle" autoComplete="organization-title" placeholder="e.g. Product Manager" value={jobTitle} onChange={(e) => setJobTitle(e.target.value)} required />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="company">Company</Label>
+          <Input id="company" autoComplete="organization" value={company} onChange={(e) => setCompany(e.target.value)} required />
+        </div>
+      </div>
+      <div className="space-y-2 sm:max-w-[200px]">
+        <Label htmlFor="gradYear">Graduation year</Label>
+        <Input id="gradYear" type="number" inputMode="numeric" value={graduationYear} onChange={(e) => setGraduationYear(Number(e.target.value))} required />
+      </div>
+      <div className="space-y-2">
+        <Label htmlFor="bio">
+          Short bio <span className="font-normal text-muted-foreground">(optional)</span>
+        </Label>
+        <Textarea id="bio" value={bio} onChange={(e) => setBio(e.target.value)} rows={3} placeholder="What you work on and what you're happy to help with." />
+      </div>
+
+      <fieldset className="space-y-3">
+        <legend className="text-sm font-medium text-foreground">Areas of expertise</legend>
+        <p className="text-xs text-muted-foreground">
+          Pick at least one. These appear on your answers.
+        </p>
+        {existingTags && existingTags.length > 0 && (
+          <div className="flex flex-wrap gap-2">
+            {existingTags.map((tag) => {
+              const selected = selectedTags.includes(tag.name);
+              return (
+                <button
                   key={tag.id}
-                  variant={selectedTags.includes(tag.name) ? "default" : "outline"}
-                  className="cursor-pointer"
+                  type="button"
+                  aria-pressed={selected}
                   onClick={() => toggleTag(tag.name)}
+                  className={cn(
+                    "inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    selected
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "bg-card text-muted-foreground hover:border-muted-foreground/40 hover:text-foreground",
+                  )}
                 >
+                  {selected && <Check className="h-3.5 w-3.5" aria-hidden />}
                   {tag.name}
-                </Badge>
-              ))}
-            </div>
-            <div className="flex gap-2 mt-2">
-              <Input placeholder="Add new tag" value={newTag} onChange={(e) => setNewTag(e.target.value)} onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addNewTag())} />
-              <Button type="button" variant="secondary" onClick={addNewTag}>Add</Button>
-            </div>
-            {selectedTags.length > 0 && (
-              <div className="flex flex-wrap gap-2 mt-2">
-                {selectedTags.map((t) => (
-                  <Badge key={t} variant="secondary" className="cursor-pointer" onClick={() => toggleTag(t)}>{t} ×</Badge>
-                ))}
-              </div>
-            )}
+                </button>
+              );
+            })}
           </div>
-          <Button type="submit" disabled={createProfile.isPending}>Save profile</Button>
-        </form>
-      </CardContent>
-    </Card>
+        )}
+        <div className="flex gap-2">
+          <Input
+            aria-label="Add a new expertise tag"
+            placeholder="Add your own, e.g. data science"
+            value={newTag}
+            onChange={(e) => setNewTag(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addNewTag())}
+          />
+          <Button type="button" variant="outline" onClick={addNewTag} disabled={!newTag.trim()}>
+            <Plus aria-hidden /> Add
+          </Button>
+        </div>
+        {customTags.length > 0 && (
+          <div className="flex flex-wrap gap-2">
+            {customTags.map((t) => (
+              <button
+                key={t}
+                type="button"
+                onClick={() => toggleTag(t)}
+                className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-primary bg-primary px-3.5 text-sm font-medium text-primary-foreground transition-colors duration-200 hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                aria-label={`Remove ${t}`}
+              >
+                {t}
+                <X className="h-3.5 w-3.5" aria-hidden />
+              </button>
+            ))}
+          </div>
+        )}
+      </fieldset>
+
+      <div className="flex justify-end border-t pt-5">
+        <Button type="submit" disabled={createProfile.isPending} className="w-full sm:w-auto">
+          {createProfile.isPending && <LoaderCircle className="animate-spin" aria-hidden />}
+          Save profile
+        </Button>
+      </div>
+    </form>
   );
 }

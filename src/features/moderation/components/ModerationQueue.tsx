@@ -1,8 +1,15 @@
 "use client";
 
 import { useState } from "react";
+import { Check, CircleCheck, LoaderCircle, X } from "lucide-react";
 import { api } from "@/lib/trpc/client";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { EmptyState, InitialsAvatar, StatusBadge } from "@/components/shared";
 import { toast } from "sonner";
+
+const MIN_REASON = 10;
 
 export function ModerationQueue() {
   const utils = api.useUtils();
@@ -29,83 +36,131 @@ export function ModerationQueue() {
   });
 
   if (isLoading) {
-    return <p className="text-muted-foreground font-body-md">Loading queue...</p>;
+    return (
+      <div className="space-y-4" aria-busy="true" aria-label="Loading queue">
+        {Array.from({ length: 3 }, (_, i) => (
+          <div key={i} className="h-44 animate-pulse rounded-xl border bg-card" />
+        ))}
+      </div>
+    );
   }
 
   if (!pending?.length) {
-    return <p className="text-muted-foreground font-body-md">No pending questions right now. All caught up.</p>;
+    return (
+      <EmptyState
+        icon={CircleCheck}
+        title="All caught up"
+        description="There are no questions waiting for review right now."
+      />
+    );
   }
 
-  return (
-    <div className="flex flex-col gap-lg max-w-4xl">
-      {pending.map((q) => (
-        <article key={q.id} className="bg-surface-container-low border border-white/5 rounded-xl p-lg flex flex-col gap-md transition-all hover:scale-[1.01] hover:border-white/15 relative overflow-hidden group">
-          <div className="flex items-start justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-full border border-white/10 bg-secondary-container/30 flex items-center justify-center text-secondary font-bold">
-                {q.student.anonymousName.substring(0, 2).toUpperCase()}
-              </div>
-              <div>
-                <h3 className="text-label-md font-label-md text-on-surface flex items-center gap-2">
-                  {q.student.anonymousName}
-                </h3>
-                <p className="text-label-sm font-label-sm text-on-surface-variant mt-1">
-                  Submitted {new Date(q.createdAt).toLocaleString()}
-                </p>
-              </div>
-            </div>
-            <div className="flex items-center gap-2 bg-secondary/10 text-secondary border border-secondary/20 rounded-full px-3 py-1">
-              <span className="w-2 h-2 rounded-full bg-secondary shadow-[0_0_8px_rgba(173,198,255,0.8)]"></span>
-              <span className="text-label-sm font-label-sm">Pending Review</span>
-            </div>
-          </div>
-          <div className="pl-[60px]">
-            <p className="text-body-md font-body-md text-on-surface-variant whitespace-pre-wrap">{q.content}</p>
-          </div>
+  const busy = approve.isPending || reject.isPending;
 
-          {rejectingId === q.id ? (
-            <div className="pl-[60px] flex flex-col gap-3 mt-4 border-t border-white/5 pt-4">
-              <label className="text-label-sm font-label-sm text-on-surface">Rejection Reason</label>
-              <textarea
-                rows={3}
-                value={reason}
-                onChange={(e) => setReason(e.target.value)}
-                placeholder="Explain what should be changed..."
-                className="w-full bg-surface-container border border-white/10 rounded-lg p-3 text-body-md font-body-md text-on-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
-              />
-              <div className="flex justify-end gap-3">
-                <button onClick={() => { setRejectingId(null); setReason(""); }} className="px-4 py-2 text-on-surface-variant hover:text-on-surface transition-colors font-label-md text-label-md">Cancel</button>
-                <button
-                  disabled={reason.trim().length < 10 || reject.isPending}
-                  onClick={() => reject.mutate({ questionId: q.id, reason: reason.trim() })}
-                  className="bg-error text-on-error px-4 py-2 rounded-lg font-label-md text-label-md disabled:opacity-50"
-                >
-                  {reject.isPending ? "Rejecting..." : "Confirm Rejection"}
-                </button>
+  return (
+    <div className="space-y-4">
+      <p className="text-sm text-muted-foreground" aria-live="polite">
+        {pending.length} {pending.length === 1 ? "question" : "questions"} waiting for review
+      </p>
+      {pending.map((q) => {
+        const isRejecting = rejectingId === q.id;
+        const reasonLen = reason.trim().length;
+        return (
+          <article key={q.id} className="rounded-xl border bg-card p-5 shadow-card sm:p-6">
+            <header className="flex items-start justify-between gap-3">
+              <div className="flex min-w-0 items-center gap-3">
+                <InitialsAvatar name={q.student.anonymousName} />
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-semibold text-foreground">
+                    {q.student.anonymousName}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    Submitted{" "}
+                    {new Date(q.createdAt).toLocaleString("en-IN", {
+                      day: "numeric",
+                      month: "short",
+                      hour: "numeric",
+                      minute: "2-digit",
+                    })}
+                  </p>
+                </div>
               </div>
-            </div>
-          ) : (
-            <div className="flex items-center justify-end gap-3 mt-2 border-t border-white/5 pt-4">
-              <button
-                onClick={() => setRejectingId(q.id)}
-                className="bg-error-container text-error hover:bg-error hover:text-on-error px-lg py-2 rounded-lg text-label-md font-label-md transition-colors flex items-center gap-2"
-                disabled={approve.isPending || reject.isPending}
-              >
-                <span className="material-symbols-outlined text-[18px]">close</span>
-                Reject
-              </button>
-              <button
-                onClick={() => approve.mutate({ questionId: q.id })}
-                className="bg-tertiary text-on-tertiary hover:bg-tertiary-fixed shadow-[0px_4px_12px_rgba(78,222,163,0.15)] px-lg py-2 rounded-lg text-label-md font-label-md transition-colors flex items-center gap-2"
-                disabled={approve.isPending || reject.isPending}
-              >
-                <span className="material-symbols-outlined text-[18px]">check</span>
-                {approve.isPending && approve.variables?.questionId === q.id ? "Approving..." : "Approve"}
-              </button>
-            </div>
-          )}
-        </article>
-      ))}
+              <StatusBadge status={q.status} />
+            </header>
+
+            <p className="mt-4 whitespace-pre-wrap text-[15px] leading-relaxed text-foreground">
+              {q.content}
+            </p>
+
+            {isRejecting ? (
+              <div className="mt-5 space-y-3 border-t pt-5">
+                <Label htmlFor={`reason-${q.id}`}>Note to the student</Label>
+                <Textarea
+                  id={`reason-${q.id}`}
+                  rows={3}
+                  autoFocus
+                  value={reason}
+                  onChange={(e) => setReason(e.target.value)}
+                  placeholder="Explain what should change so they can resubmit…"
+                  aria-describedby={`reason-${q.id}-hint`}
+                />
+                <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <p id={`reason-${q.id}-hint`} className="text-xs text-muted-foreground">
+                    {reasonLen < MIN_REASON
+                      ? `${MIN_REASON - reasonLen} more characters needed`
+                      : "The student will see this note."}
+                  </p>
+                  <div className="flex gap-2">
+                    <Button
+                      variant="ghost"
+                      onClick={() => {
+                        setRejectingId(null);
+                        setReason("");
+                      }}
+                    >
+                      Cancel
+                    </Button>
+                    <Button
+                      variant="destructive"
+                      disabled={reasonLen < MIN_REASON || reject.isPending}
+                      onClick={() => reject.mutate({ questionId: q.id, reason: reason.trim() })}
+                    >
+                      {reject.isPending && <LoaderCircle className="animate-spin" aria-hidden />}
+                      {reject.isPending ? "Rejecting…" : "Reject question"}
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="mt-5 flex flex-col-reverse gap-2 border-t pt-5 sm:flex-row sm:justify-end">
+                <Button
+                  variant="outline"
+                  className="hover:border-destructive/40 hover:bg-destructive/5 hover:text-destructive"
+                  onClick={() => {
+                    setRejectingId(q.id);
+                    setReason("");
+                  }}
+                  disabled={busy}
+                >
+                  <X aria-hidden /> Reject
+                </Button>
+                <Button
+                  variant="success"
+                  onClick={() => approve.mutate({ questionId: q.id })}
+                  disabled={busy}
+                >
+                  {approve.isPending && approve.variables?.questionId === q.id ? (
+                    <LoaderCircle className="animate-spin" aria-hidden />
+                  ) : (
+                    <Check aria-hidden />
+                  )}
+                  {approve.isPending && approve.variables?.questionId === q.id ? "Approving…" : "Approve"}
+                </Button>
+              </div>
+            )}
+          </article>
+        );
+      })}
     </div>
   );
 }

@@ -3,19 +3,13 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { LoaderCircle } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { isUniversityEmail, UNIVERSITY_EMAIL_DOMAIN } from "@/lib/constants";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { PasswordInput } from "@/components/shared/PasswordInput";
 import { toast } from "sonner";
 
 export default function LoginPage() {
@@ -52,51 +46,47 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-muted/30">
-      <Card className="w-full max-w-md">
-        <CardHeader>
-          <CardTitle>Sign in to VIT.alumni</CardTitle>
-          <CardDescription>
-            University email only (@{UNIVERSITY_EMAIL_DOMAIN})
-          </CardDescription>
-        </CardHeader>
-        <form onSubmit={handleSubmit}>
-          <CardContent className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="email">University email</Label>
-              <Input
-                id="email"
-                type="email"
-                placeholder={`you@${UNIVERSITY_EMAIL_DOMAIN}`}
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
-              <Input
-                id="password"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-              />
-            </div>
-          </CardContent>
-          <CardFooter className="flex flex-col gap-4">
-            <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? "Signing in…" : "Sign in"}
-            </Button>
-            <p className="text-sm text-muted-foreground text-center">
-              No account?{" "}
-              <Link href="/register" className="text-primary hover:underline">
-                Register
-              </Link>
-            </p>
-          </CardFooter>
-        </form>
-      </Card>
+    <div>
+      <h1 className="text-3xl font-bold text-foreground">Welcome back</h1>
+      <p className="mt-2 text-muted-foreground">
+        Sign in with your @{UNIVERSITY_EMAIL_DOMAIN} account.
+      </p>
+
+      <form onSubmit={handleSubmit} className="mt-8 space-y-5">
+        <div className="space-y-2">
+          <Label htmlFor="email">University email</Label>
+          <Input
+            id="email"
+            type="email"
+            autoComplete="email"
+            placeholder={`you@${UNIVERSITY_EMAIL_DOMAIN}`}
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="password">Password</Label>
+          <PasswordInput
+            id="password"
+            autoComplete="current-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
+        </div>
+        <Button type="submit" className="w-full" disabled={loading}>
+          {loading && <LoaderCircle className="animate-spin" aria-hidden />}
+          {loading ? "Signing in…" : "Sign in"}
+        </Button>
+      </form>
+
+      <p className="mt-8 text-center text-sm text-muted-foreground">
+        New to VIT.alumni?{" "}
+        <Link href="/register" className="font-semibold text-primary hover:underline">
+          Create an account
+        </Link>
+      </p>
     </div>
   );
 }

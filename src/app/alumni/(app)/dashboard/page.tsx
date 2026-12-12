@@ -1,106 +1,145 @@
+import Link from "next/link";
+import { ArrowRight, CalendarDays, CircleCheck, Inbox, MessagesSquare, PenLine } from "lucide-react";
 import { createCaller } from "@/server/api/caller";
 import { createTRPCContext } from "@/server/api/trpc";
 import { db } from "@/server/db";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { EmptyState, InitialsAvatar, PageHeader, StatCard, formatDate } from "@/components/shared";
 
 export default async function AlumniDashboardPage() {
   const ctx = await createTRPCContext();
   const caller = createCaller(ctx);
-  const profile = await caller.profiles.getAlumniProfile();
-  const questions = await caller.questions.getApprovedQuestions();
+  const [profile, questions] = await Promise.all([
+    caller.profiles.getAlumniProfile(),
+    caller.questions.getApprovedQuestions(),
+  ]);
 
   const answerCount = profile
     ? await db.answer.count({ where: { alumniId: profile.id } })
     : 0;
 
+  const unanswered = questions.filter((q) => q.answers.length === 0);
+  const notYetByMe = questions.filter(
+    (q) => !q.answers.some((a) => a.alumniId === profile?.id),
+  );
+  const firstName = profile?.displayName.split(" ")[0];
+
   return (
-    <>
-      <aside className="lg:col-span-3 flex flex-col gap-6">
-        <div className="bg-surface-container-low border border-white/5 rounded-xl p-6 shadow-sm relative overflow-hidden group">
-          <div className="absolute top-0 right-0 w-32 h-32 bg-primary/10 rounded-full blur-[40px] -translate-y-1/2 translate-x-1/2"></div>
-          <div className="flex flex-col items-center text-center relative z-10">
-            <div className="w-20 h-20 rounded-full bg-surface-variant mb-4 border-2 border-primary/20 flex items-center justify-center">
-               <span className="material-symbols-outlined text-[40px] text-muted-foreground">person</span>
-            </div>
-            <h2 className="text-headline-md font-headline-md text-on-surface mb-1">{profile?.displayName || "Alumni"}</h2>
-            <p className="text-body-md font-body-md text-primary font-medium mb-1">{profile?.jobTitle || "Professional"}</p>
-            <p className="text-label-sm font-label-sm text-on-surface-variant mb-4">{profile?.company || "Company"}</p>
-            
-            <div className="w-full grid grid-cols-2 gap-2 border-t border-white/5 pt-4">
-              <div className="text-center">
-                <span className="block text-headline-lg-mobile font-headline-lg-mobile text-on-surface">{answerCount}</span>
-                <span className="block text-label-sm font-label-sm text-on-surface-variant">Answers Given</span>
-              </div>
-              <div className="text-center">
-                <span className="block text-headline-lg-mobile font-headline-lg-mobile text-tertiary">98%</span>
-                <span className="block text-label-sm font-label-sm text-on-surface-variant">Helpful Rate</span>
-              </div>
-            </div>
-          </div>
-        </div>
+    <div className="space-y-8">
+      <PageHeader
+        eyebrow="Alumni dashboard"
+        title={firstName ? `Welcome back, ${firstName}` : "Welcome back"}
+        description="Students are waiting on advice only someone with your experience can give."
+        actions={
+          <Button asChild>
+            <Link href="/alumni/questions">
+              <PenLine aria-hidden /> Answer questions
+            </Link>
+          </Button>
+        }
+      />
 
-        {profile && profile.tags.length > 0 && (
-          <div className="bg-surface-container-low border border-white/5 rounded-xl p-6 shadow-sm hidden md:block">
-            <div className="flex items-center gap-2 mb-4">
-              <span className="material-symbols-outlined text-outline">tune</span>
-              <h3 className="text-label-md font-label-md text-on-surface-variant uppercase tracking-wider">Expertise Filters</h3>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {profile.tags.map(tag => (
-                <button key={tag.id} className="px-3 py-1.5 bg-surface-variant text-on-surface border border-transparent rounded-lg text-label-sm font-label-sm transition-colors duration-200">
-                  {tag.name}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-      </aside>
-
-      <section className="lg:col-span-9 flex flex-col gap-xl">
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-white/5 pb-4">
-          <div>
-            <h1 className="text-headline-lg-mobile md:text-headline-lg font-headline-lg-mobile md:font-headline-lg text-on-surface flex items-center gap-3">
-              Action Required
-              <span className="inline-flex items-center justify-center bg-error-container text-on-error-container text-label-sm font-label-sm rounded-full w-6 h-6">{questions.length}</span>
-            </h1>
-            <p className="text-body-md font-body-md text-on-surface-variant mt-1">Approved questions matching your expertise.</p>
-          </div>
-        </div>
-
-        <div className="flex flex-col gap-6">
-          {questions.length === 0 ? (
-            <p className="text-muted-foreground font-body-md">No open questions at the moment.</p>
-          ) : (
-            questions.map(q => (
-              <article key={q.id} className="bg-surface-container-low border border-white/5 rounded-xl p-6 transition-all duration-200 hover:scale-[1.01] hover:border-white/15 hover:shadow-[0_8px_30px_rgb(0,0,0,0.12)] relative group flex flex-col gap-4">
-                <div className="flex justify-between items-start">
-                  <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-full bg-secondary-container/30 flex items-center justify-center text-secondary font-bold text-label-sm">
-                      {q.student.anonymousName.substring(0, 2).toUpperCase()}
-                    </div>
-                    <div>
-                      <span className="block text-label-md font-label-md text-on-surface">{q.student.anonymousName}</span>
-                      <span className="block text-label-sm font-label-sm text-on-surface-variant">{new Date(q.createdAt).toLocaleDateString()}</span>
-                    </div>
-                  </div>
-                </div>
-                <div>
-                  <h3 className="text-headline-md font-headline-md text-on-surface mb-2 whitespace-pre-wrap">{q.content}</h3>
-                </div>
-                <div className="flex items-center justify-between mt-2 pt-4 border-t border-white/5">
-                  <button className="bg-[#A855F7] text-white rounded-lg px-6 py-2.5 text-label-md font-label-md hover:bg-primary-container hover:text-on-primary-container transition-all shadow-[0px_10px_20px_rgba(168,85,247,0.15)] flex items-center gap-2">
-                    <span className="material-symbols-outlined text-[18px]">edit_document</span> Draft Answer
-                  </button>
-                  <div className="flex gap-2">
-                    <button className="p-2 text-outline hover:text-primary transition-colors rounded-full hover:bg-white/5" title="Save for later">
-                      <span className="material-symbols-outlined">bookmark_add</span>
-                    </button>
-                  </div>
-                </div>
-              </article>
-            ))
-          )}
-        </div>
+      <section aria-label="Overview" className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+        <StatCard label="Answers you've given" value={answerCount} icon={CircleCheck} tone="success" />
+        <StatCard label="Waiting for a first answer" value={unanswered.length} icon={Inbox} tone="warning" />
+        <StatCard label="Live questions" value={questions.length} icon={MessagesSquare} />
       </section>
-    </>
+
+      <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
+        <section aria-labelledby="needs-heading" className="min-w-0 space-y-4">
+          <div className="flex items-baseline justify-between gap-4">
+            <h2 id="needs-heading" className="text-xl font-semibold text-foreground">
+              Needs your answer
+            </h2>
+            {notYetByMe.length > 5 && (
+              <Link href="/alumni/questions" className="text-sm font-semibold text-primary hover:underline">
+                View all {notYetByMe.length}
+              </Link>
+            )}
+          </div>
+
+          {notYetByMe.length === 0 ? (
+            <EmptyState
+              icon={CircleCheck}
+              title="You're all caught up"
+              description="You've answered every live question. New ones will show up here once a moderator approves them."
+            />
+          ) : (
+            <ul className="space-y-3">
+              {notYetByMe.slice(0, 5).map((q) => (
+                <li key={q.id}>
+                  <Link
+                    href={`/alumni/questions#q-${q.id}`}
+                    className="group flex items-start gap-4 rounded-xl border bg-card p-5 shadow-card transition-colors duration-200 hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <InitialsAvatar name={q.student.anonymousName} />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+                        <span className="font-semibold text-foreground">{q.student.anonymousName}</span>
+                        <span>· {formatDate(q.createdAt)}</span>
+                        {q.answers.length === 0 ? (
+                          <Badge variant="warning">No answers yet</Badge>
+                        ) : (
+                          <Badge variant="outline">
+                            {q.answers.length} {q.answers.length === 1 ? "answer" : "answers"}
+                          </Badge>
+                        )}
+                      </div>
+                      <p className="mt-2 line-clamp-2 font-medium leading-snug text-foreground">{q.content}</p>
+                    </div>
+                    <ArrowRight
+                      className="mt-1 h-5 w-5 shrink-0 text-muted-foreground transition-colors duration-200 group-hover:text-primary"
+                      aria-hidden
+                    />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <aside aria-label="Your profile" className="lg:sticky lg:top-10 lg:self-start">
+          <div className="rounded-xl border bg-card p-6 shadow-card">
+            <div className="flex items-center gap-4">
+              <InitialsAvatar name={profile?.displayName ?? "Alumni"} className="h-14 w-14 text-lg" />
+              <div className="min-w-0">
+                <p className="truncate font-display text-lg font-semibold text-foreground">
+                  {profile?.displayName ?? "Alumni"}
+                </p>
+                {profile && (
+                  <p className="text-sm text-muted-foreground">
+                    {profile.jobTitle} · {profile.company}
+                  </p>
+                )}
+              </div>
+            </div>
+            {profile && (
+              <p className="mt-4 flex items-center gap-2 text-sm text-muted-foreground">
+                <CalendarDays className="h-4 w-4" aria-hidden />
+                Class of {profile.graduationYear}
+              </p>
+            )}
+            {profile?.bio && (
+              <p className="mt-4 text-sm leading-relaxed text-foreground/90">{profile.bio}</p>
+            )}
+            {profile && profile.tags.length > 0 && (
+              <div className="mt-5 border-t pt-5">
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  Expertise
+                </p>
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {profile.tags.map((tag) => (
+                    <Badge key={tag.id} variant="secondary">
+                      {tag.name}
+                    </Badge>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </aside>
+      </div>
+    </div>
   );
 }

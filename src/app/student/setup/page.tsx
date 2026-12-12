@@ -1,9 +1,15 @@
 import { StudentProfileForm } from "@/features/profiles";
+import { OnboardingLayout } from "@/components/layouts/OnboardingLayout";
 
 export default function StudentSetupPage() {
   return (
-    <div className="min-h-screen flex items-center justify-center p-6 bg-muted/30">
+    <OnboardingLayout
+      step={1}
+      totalSteps={2}
+      title="Tell us about yourself"
+      description="This stays private — it's never shown on the board. Next, you'll choose the anonymous name others will see."
+    >
       <StudentProfileForm />
-    </div>
+    </OnboardingLayout>
   );
 }

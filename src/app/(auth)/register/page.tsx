@@ -3,22 +3,22 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-type RegisterRole = "STUDENT" | "ALUMNI";
+import { Briefcase, GraduationCap, LoaderCircle } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { isUniversityEmail, UNIVERSITY_EMAIL_DOMAIN } from "@/lib/constants";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { PasswordInput } from "@/components/shared/PasswordInput";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+
+type RegisterRole = "STUDENT" | "ALUMNI";
+
+const roles: { value: RegisterRole; label: string; hint: string; icon: typeof GraduationCap }[] = [
+  { value: "STUDENT", label: "Student", hint: "Ask questions", icon: GraduationCap },
+  { value: "ALUMNI", label: "Alumni", hint: "Share advice", icon: Briefcase },
+];
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -76,79 +76,85 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-muted/30">
-      <Card className="w-full max-w-md">
-        <CardHeader>
-          <CardTitle>Create your account</CardTitle>
-          <CardDescription>
-            Join VIT.alumni with your @{UNIVERSITY_EMAIL_DOMAIN} email
-          </CardDescription>
-        </CardHeader>
-        <form onSubmit={handleSubmit}>
-          <CardContent className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="email">University email</Label>
-              <Input
-                id="email"
-                type="email"
-                placeholder={`you@${UNIVERSITY_EMAIL_DOMAIN}`}
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
-              <Input
-                id="password"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                minLength={8}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label>I am a</Label>
-              <div className="grid grid-cols-2 gap-2">
+    <div>
+      <h1 className="text-3xl font-bold text-foreground">Create your account</h1>
+      <p className="mt-2 text-muted-foreground">
+        Join with your @{UNIVERSITY_EMAIL_DOMAIN} email.
+      </p>
+
+      <form onSubmit={handleSubmit} className="mt-8 space-y-5">
+        <fieldset className="space-y-2">
+          <legend className="mb-2 text-sm font-medium text-foreground">I am a</legend>
+          <div role="radiogroup" aria-label="Account type" className="grid grid-cols-2 gap-3">
+            {roles.map((r) => {
+              const selected = role === r.value;
+              return (
                 <button
+                  key={r.value}
                   type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  onClick={() => setRole(r.value)}
                   className={cn(
-                    "rounded-md border p-3 text-sm font-medium transition-colors",
-                    role === "STUDENT" &&
-                      "border-primary bg-primary/10 text-primary",
+                    "flex cursor-pointer flex-col items-start gap-2 rounded-xl border bg-card p-4 text-left transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    selected
+                      ? "border-primary bg-secondary ring-1 ring-primary"
+                      : "hover:border-muted-foreground/40",
                   )}
-                  onClick={() => setRole("STUDENT")}
                 >
-                  Student
+                  <r.icon
+                    className={cn("h-5 w-5", selected ? "text-primary" : "text-muted-foreground")}
+                    aria-hidden
+                  />
+                  <span>
+                    <span className="block text-sm font-semibold text-foreground">{r.label}</span>
+                    <span className="block text-xs text-muted-foreground">{r.hint}</span>
+                  </span>
                 </button>
-                <button
-                  type="button"
-                  className={cn(
-                    "rounded-md border p-3 text-sm font-medium transition-colors",
-                    role === "ALUMNI" &&
-                      "border-primary bg-primary/10 text-primary",
-                  )}
-                  onClick={() => setRole("ALUMNI")}
-                >
-                  Alumni
-                </button>
-              </div>
-            </div>
-          </CardContent>
-          <CardFooter className="flex flex-col gap-4">
-            <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? "Creating account…" : "Register"}
-            </Button>
-            <p className="text-sm text-muted-foreground text-center">
-              Already have an account?{" "}
-              <Link href="/login" className="text-primary hover:underline">
-                Sign in
-              </Link>
-            </p>
-          </CardFooter>
-        </form>
-      </Card>
+              );
+            })}
+          </div>
+        </fieldset>
+
+        <div className="space-y-2">
+          <Label htmlFor="email">University email</Label>
+          <Input
+            id="email"
+            type="email"
+            autoComplete="email"
+            placeholder={`you@${UNIVERSITY_EMAIL_DOMAIN}`}
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="password">Password</Label>
+          <PasswordInput
+            id="password"
+            autoComplete="new-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+            minLength={8}
+            aria-describedby="password-hint"
+          />
+          <p id="password-hint" className="text-xs text-muted-foreground">
+            At least 8 characters.
+          </p>
+        </div>
+        <Button type="submit" className="w-full" disabled={loading}>
+          {loading && <LoaderCircle className="animate-spin" aria-hidden />}
+          {loading ? "Creating account…" : "Create account"}
+        </Button>
+      </form>
+
+      <p className="mt-8 text-center text-sm text-muted-foreground">
+        Already have an account?{" "}
+        <Link href="/login" className="font-semibold text-primary hover:underline">
+          Sign in
+        </Link>
+      </p>
     </div>
   );
 }

@@ -21,5 +21,12 @@ export default async function AlumniAppLayout({
     redirect("/alumni/setup");
   }
 
-  return <AlumniShell>{children}</AlumniShell>;
+  const profile = await db.alumniProfile.findUnique({ where: { userId: user.id } });
+  const detail = profile ? `${profile.jobTitle} · ${profile.company}` : undefined;
+
+  return (
+    <AlumniShell displayName={profile?.displayName ?? "Alumni"} detail={detail}>
+      {children}
+    </AlumniShell>
+  );
 }

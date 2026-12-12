@@ -1,52 +1,68 @@
-@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * VIT.alumni design tokens — "Trust & Authority" minimal.
+ * Light is the default; dark follows the OS preference.
+ * Source of truth: design-system/vit-alumni/MASTER.md
+ */
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 0 0% 3.9%;
+    --background: 210 40% 98%;
+    --foreground: 222 47% 11%;
     --card: 0 0% 100%;
-    --card-foreground: 0 0% 3.9%;
+    --card-foreground: 222 47% 11%;
     --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 3.9%;
-    --primary: 221 83% 53%;
-    --primary-foreground: 0 0% 98%;
-    --secondary: 0 0% 96.1%;
-    --secondary-foreground: 0 0% 9%;
-    --muted: 0 0% 96.1%;
-    --muted-foreground: 0 0% 45.1%;
-    --accent: 0 0% 96.1%;
-    --accent-foreground: 0 0% 9%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 89.8%;
-    --input: 0 0% 89.8%;
-    --ring: 221 83% 53%;
-    --radius: 0.5rem;
+    --popover-foreground: 222 47% 11%;
+    --primary: 226 71% 40%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 214 100% 97%;
+    --secondary-foreground: 226 71% 40%;
+    --muted: 210 40% 96%;
+    --muted-foreground: 215 19% 35%;
+    --accent: 210 40% 96%;
+    --accent-foreground: 222 47% 11%;
+    --destructive: 0 72% 45%;
+    --destructive-foreground: 0 0% 100%;
+    --success: 161 94% 24%;
+    --success-soft: 152 81% 96%;
+    --warning: 26 90% 37%;
+    --warning-soft: 48 100% 96%;
+    --highlight: 38 92% 50%;
+    --border: 214 32% 91%;
+    --input: 214 32% 85%;
+    --ring: 224 76% 48%;
+    --radius: 0.75rem;
   }
 
-  .dark {
-    --background: 0 0% 8%;
-    --foreground: 0 0% 90%;
-    --card: 0 0% 10.5%;
-    --card-foreground: 0 0% 90%;
-    --popover: 0 0% 10.5%;
-    --popover-foreground: 0 0% 90%;
-    --primary: 271 100% 85.9%;
-    --primary-foreground: 274 100% 25.1%;
-    --secondary: 221 100% 85.9%;
-    --secondary-foreground: 214 100% 20.8%;
-    --muted: 0 0% 16.5%;
-    --muted-foreground: 276 17.5% 80%;
-    --accent: 0 0% 16.5%;
-    --accent-foreground: 0 0% 90%;
-    --destructive: 3 100% 82.5%;
-    --destructive-foreground: 355 100% 20.6%;
-    --border: 277 7.7% 58.8%;
-    --input: 277 7.7% 58.8%;
-    --ring: 271 100% 85.9%;
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --background: 222 47% 7%;
+      --foreground: 214 32% 91%;
+      --card: 222 47% 10%;
+      --card-foreground: 214 32% 91%;
+      --popover: 222 47% 10%;
+      --popover-foreground: 214 32% 91%;
+      --primary: 213 94% 68%;
+      --primary-foreground: 222 47% 9%;
+      --secondary: 226 57% 18%;
+      --secondary-foreground: 213 97% 87%;
+      --muted: 217 33% 15%;
+      --muted-foreground: 215 20% 68%;
+      --accent: 217 33% 17%;
+      --accent-foreground: 210 40% 96%;
+      --destructive: 0 91% 71%;
+      --destructive-foreground: 222 47% 9%;
+      --success: 158 64% 52%;
+      --success-soft: 166 91% 9%;
+      --warning: 43 96% 56%;
+      --warning-soft: 21 92% 12%;
+      --highlight: 43 96% 56%;
+      --border: 217 33% 18%;
+      --input: 215 25% 27%;
+      --ring: 213 94% 68%;
+    }
   }
 }
 
@@ -54,22 +70,48 @@
   * {
     @apply border-border;
   }
+
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+
   body {
-    @apply bg-background text-on-background font-body-md antialiased;
+    @apply bg-background font-sans text-foreground antialiased;
+    font-feature-settings: "cv11", "ss01";
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display tracking-tight;
+  }
+
+  ::selection {
+    @apply bg-primary/20;
   }
 }
 
 @layer utilities {
-  .glass-panel {
-    background: rgba(27, 27, 27, 0.6);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border: 1px solid rgba(255, 255, 255, 0.05);
+  .pb-safe {
+    padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
   }
-  .glow-shadow {
-    box-shadow: 0px 10px 20px rgba(168, 85, 247, 0.15);
+
+  .bg-grid {
+    background-image:
+      linear-gradient(to right, hsl(var(--border) / 0.6) 1px, transparent 1px),
+      linear-gradient(to bottom, hsl(var(--border) / 0.6) 1px, transparent 1px);
+    background-size: 40px 40px;
   }
-  .neon-text {
-    text-shadow: 0 0 10px rgba(168, 85, 247, 0.5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
