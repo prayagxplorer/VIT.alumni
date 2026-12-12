@@ -50,7 +50,7 @@ export function ModeratorShell({
       <main className="flex-1 overflow-y-auto w-full relative z-10 bg-background">
         <header className="lg:hidden flex items-center justify-between px-gutter py-md border-b border-white/5 bg-surface-container/80 backdrop-blur-xl sticky top-0 z-30">
           <h1 className="text-headline-md font-headline-md font-bold text-primary">Moderation Queue</h1>
-          <button className="text-on-surface" onClick={handleSignOut}><span className="material-symbols-outlined">logout</span></button>
+          <button type="button" aria-label="Sign out" className="text-on-surface" onClick={handleSignOut}><span aria-hidden="true" className="material-symbols-outlined">logout</span></button>
         </header>
         <div className="max-w-container-max mx-auto px-gutter py-xl md:py-[60px]">
           {children}
